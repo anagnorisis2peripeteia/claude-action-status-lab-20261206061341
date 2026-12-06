@@ -1,0 +1,23 @@
+name: Create bot-authored PR
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create branch and pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c bot-authored
+          printf 'bot-authored branch\n' > native-review.txt
+          git add native-review.txt
+          git commit -m 'Create bot-authored test branch'
+          git push origin HEAD
+          gh pr create --base main --head bot-authored --title 'Bot-authored protected-status proof' --body 'Inert owned test data.'
